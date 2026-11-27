@@ -1,0 +1,70 @@
+.setores-page {
+  max-width: 1600px;
+  margin: 0 auto;
+  color: #aabe9b;
+}
+
+.setores-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.setores-eyebrow {
+  color: #4a6450;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.setores-heading h1 {
+  margin: 7px 0;
+  color: #1c3047;
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: -.7px;
+}
+
+.setores-heading p {
+  color: #8795a7;
+  font-size: 13px;
+}
+
+.setores-filtro-ativo {
+  color: #7b8899;
+  font-size: 12px;
+}
+
+.setores-erro {
+  margin-bottom: 24px;
+  border-radius: 10px;
+}
+
+.setores-lista-card {
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+}
+
+.setores-lista-card .ant-card-body {
+  padding: 20px;
+}
+
+.setores-spinning {
+  animation: setores-rotation 1s linear infinite;
+}
+
+@keyframes setores-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .setores-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

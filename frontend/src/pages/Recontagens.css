@@ -1,0 +1,346 @@
+.recontagens-page {
+  max-width: 1600px;
+  margin: 0 auto;
+  color: #aabe9b;
+}
+
+.recontagens-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.recontagens-eyebrow {
+  color: #4a6450;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.recontagens-heading h1 {
+  margin: 7px 0;
+  color: #1c3047;
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: -.7px;
+}
+
+.recontagens-heading p {
+  color: #8795a7;
+  font-size: 13px;
+}
+
+.recontagens-erro {
+  margin-bottom: 24px;
+  border-radius: 10px;
+}
+
+.recontagens-spinning {
+  animation: recontagens-rotation 1s linear infinite;
+}
+
+@keyframes recontagens-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Seleção de inventário / setor */
+
+.recontagens-selecao-card {
+  margin-bottom: 22px;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+}
+
+.recontagens-selecao-card .ant-card-body {
+  padding: 20px;
+}
+
+.recontagens-selecao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.recontagens-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.recontagens-campo label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8291a3;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+.recontagens-select {
+  width: 100%;
+}
+
+/* Cards genéricos */
+
+.recontagens-card {
+  margin-bottom: 20px;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+}
+
+.recontagens-card .ant-card-body {
+  padding: 20px;
+}
+
+.recontagens-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.recontagens-card-heading h3 {
+  margin: 0;
+  color: #2a3e54;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.recontagens-card-heading p {
+  margin-top: 5px;
+  color: #9aa7b6;
+  font-size: 11px;
+}
+
+/* Busca de produtos */
+
+.recontagens-busca {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Tabelas */
+
+.recontagens-codigo-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.recontagens-codigo-cell strong {
+  color: #354b63;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.recontagens-codigo-cell small {
+  color: #a0abba;
+  font-size: 10px;
+}
+
+.recontagens-quantidade {
+  color: #2c425a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.recontagens-selecao-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.recontagens-selecao-rodape span {
+  color: #7d8a9c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Totais */
+
+.recontagens-totais {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.recontagens-total-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 19px;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+}
+
+.recontagens-total-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.recontagens-total-icon.blue {
+  color: #2878b8;
+  background: #e8f2fb;
+}
+
+.recontagens-total-icon.green {
+  color: #309b72;
+  background: #e8f6ef;
+}
+
+.recontagens-total-item span {
+  display: block;
+  color: #8291a3;
+  font-size: 11px;
+}
+
+.recontagens-total-item strong {
+  display: block;
+  margin-top: 3px;
+  color: #263c54;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+/* Painel de leitura */
+
+.recontagens-leitura-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.recontagens-leitura-input {
+  display: flex;
+  gap: 10px;
+}
+
+.recontagens-leitura-input .ant-input-affix-wrapper {
+  flex: 1;
+}
+
+.recontagens-leitura-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+/* Estados */
+
+.recontagens-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: #8795a7;
+  font-size: 12px;
+}
+
+.recontagens-vazio-card {
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+}
+
+.recontagens-vazio-card .ant-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 40px 20px;
+}
+
+/* Seleção de candidatos */
+
+.recontagens-aviso {
+  margin-bottom: 12px;
+  color: #55637a;
+  font-size: 12px;
+}
+
+.recontagens-candidatos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.recontagens-candidato {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border: 1px solid #e3e9f1;
+  border-radius: 9px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.recontagens-candidato:hover {
+  border-color: #9dc4e6;
+  background: #f5faff;
+}
+
+.recontagens-candidato.selecionado {
+  border-color: #2878b8;
+  background: #eef6fd;
+}
+
+.recontagens-candidato strong {
+  color: #2c425a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.recontagens-candidato span {
+  color: #8795a7;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .recontagens-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .recontagens-selecao,
+  .recontagens-totais {
+    grid-template-columns: 1fr;
+  }
+
+  .recontagens-busca,
+  .recontagens-leitura-input {
+    flex-direction: column;
+  }
+
+  .recontagens-leitura-acoes {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

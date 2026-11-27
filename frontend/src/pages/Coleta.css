@@ -1,0 +1,285 @@
+.coleta-page {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.coleta-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.coleta-eyebrow {
+  color: #4a6450;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.coleta-heading h1 {
+  margin: 7px 0;
+  color: #1c3047;
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: -.7px;
+}
+
+.coleta-heading p {
+  color: #8795a7;
+  font-size: 13px;
+}
+
+.coleta-erro {
+  border-radius: 10px;
+}
+
+.coleta-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 0;
+  color: #8291a3;
+  font-size: 13px;
+}
+
+.coleta-workspace {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Lista de últimos registros */
+
+.coleta-historico-card {
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+}
+
+.coleta-historico-card .ant-card-body {
+  padding: 18px;
+}
+
+.coleta-historico-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.coleta-historico-heading h3 {
+  margin: 0;
+  color: #1c3047;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.coleta-historico-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.coleta-historico-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #eef2f7;
+  border-radius: 9px;
+  background: #fafbfd;
+}
+
+.coleta-historico-codigo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.coleta-historico-codigo strong {
+  color: #1c3047;
+  font-size: 14px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coleta-historico-codigo span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #93a1b2;
+  font-size: 11px;
+}
+
+.coleta-historico-codigo .ant-tag {
+  margin: 0;
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.coleta-historico-qtd {
+  color: #2878b8;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Área central de registro */
+
+.coleta-central {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.coleta-registro-card {
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+}
+
+.coleta-registro-card .ant-card-body {
+  padding: 26px;
+}
+
+.coleta-registro-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.coleta-coleta-id {
+  color: #1c3047;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.coleta-registro-heading p {
+  margin: 6px 0 0;
+  color: #8795a7;
+  font-size: 13px;
+}
+
+.coleta-input {
+  height: 58px;
+}
+
+.coleta-input .ant-input {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: .4px;
+}
+
+.coleta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.coleta-multiplicador-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.coleta-multiplicador-linha label {
+  color: #8291a3;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+.coleta-multiplicador {
+  width: 130px;
+}
+
+.coleta-acoes .ant-btn-primary {
+  min-width: 160px;
+}
+
+.coleta-totais {
+  display: flex;
+  gap: 28px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #eef2f7;
+}
+
+.coleta-total-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8291a3;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.coleta-total-item strong {
+  color: #1c3047;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.coleta-finalizar {
+  margin-top: 22px;
+  width: 100%;
+  height: 46px;
+}
+
+/* Modal produto pesável */
+
+.coleta-modal-aviso {
+  margin-bottom: 16px;
+  color: #8291a3;
+  font-size: 13px;
+}
+
+.coleta-modal-botao {
+  margin-top: 14px;
+}
+
+.coleta-peso-manual {
+  margin-top: 16px;
+}
+
+.coleta-peso-manual .ant-alert {
+  margin-bottom: 14px;
+}
+
+.coleta-girando {
+  animation: coleta-girar 1s linear infinite;
+}
+
+@keyframes coleta-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 992px) {
+  .coleta-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .coleta-historico-lista {
+    max-height: 320px;
+  }
+}

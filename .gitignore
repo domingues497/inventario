@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Ambiente / segredos
+.env
+!.env.example
+
+# Artefatos de sessão e testes locais
+backend/cookies.txt
+backend/csrf.json
+
+# Backups locais
+*.bak
+*.bak_*
+*.bkp_*
+*.orig
+
+# Pacotes e dumps
+*.zip
+*.dump
+
+# Node (o frontend possui .gitignore próprio)
+node_modules/
+dist/
+
+# Logs
+*.log
+npm-debug.log*

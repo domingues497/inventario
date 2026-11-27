@@ -1,0 +1,83 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800&display=swap');
+
+:root {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #263c2b;
+  background: #edf2e7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin-top: 0;
+}
+
+::selection {
+  color: #fff;
+  background: #6e8d56;
+}
+
+
+/* Identidade visual Witmarsum — paleta verde do layout de referência */
+:root {
+  --brand-dark: #324d36;
+  --brand: #6e8d56;
+  --brand-soft: #e8efe1;
+  --page-bg: #edf2e7;
+  --card-bg: #f8faf5;
+  --text-main: #263c2b;
+  --text-muted: #4a6450;
+  --border-soft: #dce5d6;
+  --shadow-soft: 0 8px 24px rgba(50, 77, 54, .07);
+}
+
+body { background: var(--page-bg); color: var(--text-main); }
+.ant-card { color: var(--text-main); }
+.ant-btn-primary { background: var(--brand-dark); box-shadow: none; }
+.ant-btn-primary:not(:disabled):hover { background: var(--brand); }
+.ant-checkbox-checked .ant-checkbox-inner,
+.ant-radio-checked .ant-radio-inner { background-color: var(--brand); border-color: var(--brand); }
+.ant-switch.ant-switch-checked { background: var(--brand); }
+.ant-pagination .ant-pagination-item-active { border-color: var(--brand); }
+.ant-pagination .ant-pagination-item-active a { color: var(--brand-dark); }
+.ant-input:focus, .ant-input-focused, .ant-select-focused .ant-select-selector { border-color: var(--brand) !important; box-shadow: 0 0 0 2px rgba(110,141,86,.12) !important; }

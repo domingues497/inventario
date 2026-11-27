@@ -1,0 +1,111 @@
+.inventarios-page {
+  max-width: 1600px;
+  margin: 0 auto;
+  color: #aabe9b;
+}
+
+.inventarios-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.inventarios-eyebrow {
+  color: #4a6450;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.inventarios-heading h1 {
+  margin: 7px 0;
+  color: #1c3047;
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: -.7px;
+}
+
+.inventarios-heading p {
+  color: #8795a7;
+  font-size: 13px;
+}
+
+.inventarios-erro {
+  margin-bottom: 24px;
+  border-radius: 10px;
+}
+
+.inventarios-lista-card {
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+}
+
+.inventarios-lista-card .ant-card-body {
+  padding: 20px;
+}
+
+.inventarios-descricao-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inventarios-descricao-cell small {
+  color: #a0abba;
+  font-size: 10px;
+}
+
+.inventarios-spinning {
+  animation: inventarios-rotation 1s linear infinite;
+}
+
+@keyframes inventarios-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.inventarios-setores-add {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.inventarios-setores-select {
+  flex: 1;
+}
+
+.inventarios-setores-loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.inventarios-aviso {
+  margin-bottom: 12px;
+  color: #55637a;
+  font-size: 12px;
+}
+
+.inventarios-importacao-alerta,
+.inventarios-importacao-progresso {
+  margin-top: 16px;
+}
+
+.inventarios-importacao-acao {
+  margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+  .inventarios-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .inventarios-setores-add {
+    flex-direction: column;
+  }
+}

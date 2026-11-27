@@ -1,0 +1,64 @@
+import os
+from datetime import timedelta
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def env_bool(name, default=False):
+    value = os.getenv(name)
+
+    if value is None:
+        return default
+
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
+class Config:
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    JSON_SORT_KEYS = False
+
+    # Pool de conexões: vários operadores gravando ao mesmo tempo.
+    # pool_pre_ping evita erros de gravação por conexões ociosas
+    # derrubadas pelo servidor/ firewall.
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 1800,
+        "pool_size": 10,
+        "max_overflow": 20,
+        "pool_timeout": 30
+    }
+
+    # Active Directory / LDAP
+    LDAP_SERVER = os.getenv("LDAP_SERVER", "172.24.100.100")
+    LDAP_PORT = int(os.getenv("LDAP_PORT", "389"))
+    LDAP_DOMAIN = os.getenv(
+        "LDAP_DOMAIN",
+        "witmarsum.interno"
+    )
+    LDAP_BASE_DN = os.getenv(
+        "LDAP_BASE_DN",
+        "DC=witmarsum,DC=interno"
+    )
+    LDAP_USE_SSL = False
+    LDAP_CONNECT_TIMEOUT = 5
+
+    # Sessões
+    SESSION_COOKIE_NAME = "inventario_session"
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SECURE = env_bool(
+        "SESSION_COOKIE_SECURE",
+        False
+    )
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+    SESSION_REFRESH_EACH_REQUEST = True
+
+    # Proteção CSRF
+    WTF_CSRF_ENABLED = True
+    WTF_CSRF_TIME_LIMIT = 3600
+    WTF_CSRF_SSL_STRICT = True
