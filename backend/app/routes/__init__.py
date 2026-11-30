@@ -9,6 +9,7 @@ from app.routes.operacional import operacional_bp
 from app.routes.relatorios import relatorios_bp
 from app.routes.coletas import coletas_bp
 from app.routes.usuarios import usuarios_bp
+from app.routes.cofre import cofre_bp
 
 
 def register_routes(app):
@@ -61,6 +62,11 @@ def register_routes(app):
     app.register_blueprint(
         usuarios_bp,
         url_prefix="/api/v1/usuarios"
+    )
+
+    app.register_blueprint(
+        cofre_bp,
+        url_prefix="/api/v1/cofre"
     )
 
     app.register_blueprint(

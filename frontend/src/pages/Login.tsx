@@ -59,14 +59,11 @@ export default function Login() {
           <span className="brand-label">WITMARSUM</span>
 
           <h1>
-            Controle inteligente
-            <br />
-            de inventário.
+            Controle inteligente!
           </h1>
 
           <p>
-            Gestão, rastreabilidade e precisão em cada etapa
-            do processo de inventário.
+            Gestão
           </p>
 
           <div className="brand-features">
@@ -82,8 +79,6 @@ export default function Login() {
         </div>
 
         <div className="brand-footer">
-          INVENTÁRIO WITMARSUM
-          <span> · </span>
           SISTEMA DE GESTÃO
         </div>
       </section>

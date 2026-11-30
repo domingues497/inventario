@@ -1,0 +1,234 @@
+.cofre-page {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.cofre-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.cofre-eyebrow {
+  color: #4a6450;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+}
+
+.cofre-heading h1 {
+  margin: 7px 0;
+  color: #1c3047;
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: -.7px;
+}
+
+.cofre-heading p {
+  color: #8795a7;
+  font-size: 13px;
+}
+
+.cofre-heading-acoes {
+  display: flex;
+  gap: 10px;
+}
+
+.cofre-erro,
+.cofre-aviso {
+  margin-bottom: 16px;
+  border-radius: 10px;
+}
+
+.cofre-vazio {
+  padding: 46px 0;
+  border: 1px dashed #dfe6ee;
+  border-radius: 11px;
+  background: #fff;
+}
+
+/* Grade de cards */
+
+.cofre-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.cofre-card {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: 100%;
+  padding: 17px 18px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(30, 55, 80, .025);
+  transition: border-color .16s ease, box-shadow .16s ease,
+    transform .16s ease;
+}
+
+.cofre-card:hover {
+  border-color: #cfe0f0;
+  box-shadow: 0 8px 20px rgba(30, 55, 80, .08);
+  transform: translateY(-2px);
+}
+
+.cofre-card:focus-visible {
+  outline: 2px solid #2878b8;
+  outline-offset: 2px;
+}
+
+.cofre-card-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cofre-card-topo strong {
+  overflow: hidden;
+  color: #263c54;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cofre-card-icone {
+  display: grid;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: #2878b8;
+  border-radius: 9px;
+  background: #e8f2fb;
+}
+
+.cofre-card-linhas {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cofre-card-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  color: #62748a;
+  font-size: 12px;
+}
+
+.cofre-card-linha svg {
+  flex-shrink: 0;
+  color: #a0abba;
+}
+
+.cofre-card-linha span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cofre-card-linha-senha span {
+  color: #98a5b5;
+  letter-spacing: 2px;
+}
+
+/* Modal */
+
+.cofre-modal-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #263c54;
+}
+
+.cofre-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.cofre-campo-rotulo {
+  margin-top: 9px;
+  color: #8291a3;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+.cofre-campo-rotulo:first-child {
+  margin-top: 0;
+}
+
+.cofre-senha-acoes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cofre-senha-acoes .ant-btn {
+  color: #8293a6;
+}
+
+.cofre-form-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
+}
+
+.cofre-form-acoes-direita {
+  display: flex;
+  gap: 10px;
+}
+
+.cofre-spinning {
+  animation: cofre-girar 1s linear infinite;
+}
+
+@keyframes cofre-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 992px) {
+  .cofre-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 576px) {
+  .cofre-heading-acoes {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .cofre-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cofre-form-acoes {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .cofre-form-acoes-direita {
+    justify-content: flex-end;
+  }
+}

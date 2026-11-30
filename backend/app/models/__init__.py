@@ -15,6 +15,7 @@ from app.models.inventario_contagem import InventarioContagem
 from app.models.inventario_contagem_item import InventarioContagemItem
 from app.models.inventario_leitura import InventarioLeitura
 from app.models.inventario_coleta import InventarioColeta, InventarioColetaItem
+from app.models.cofre_senha import CofreSenha
 
 
 __all__ = [
@@ -32,7 +33,8 @@ __all__ = [
     "InventarioLeitura",
     "InventarioRecontagemProduto",
     "InventarioColeta",
-    "InventarioColetaItem"
+    "InventarioColetaItem",
+    "CofreSenha"
 ]
 
 from app.models.inventario_recontagem_produto import InventarioRecontagemProduto

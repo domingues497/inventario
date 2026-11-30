@@ -14,6 +14,7 @@ import {
   ChevronRight,
   UserRound,
   Users,
+  KeyRound,
 } from 'lucide-react'
 import { Avatar, Dropdown, Layout, Menu as AntMenu, Button, Grid, message } from 'antd'
 import type { MenuProps } from 'antd'
@@ -77,6 +78,12 @@ const menuItems: ItemMenu[] = [
     icon: <Users size={18} />,
     label: 'Usuários',
     permissao: 'usuarios.visualizar',
+  },
+  {
+    key: '/cofre',
+    icon: <KeyRound size={18} />,
+    label: 'Cofre de senhas',
+    permissao: null,
   },
 ]
 

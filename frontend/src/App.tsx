@@ -9,6 +9,7 @@ import Recontagens from './pages/Recontagens'
 import Relatorios from './pages/Relatorios'
 import Coleta from './pages/Coleta'
 import Usuarios from './pages/Usuarios'
+import Cofre from './pages/Cofre'
 import MainLayout from './components/layout/MainLayout'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 import GuardPermissao from './components/layout/GuardPermissao'
@@ -88,6 +89,8 @@ export default function App() {
               </GuardPermissao>
             }
           />
+
+          <Route path="/cofre" element={<Cofre />} />
         </Route>
       </Route>
 

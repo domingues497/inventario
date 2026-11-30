@@ -62,3 +62,8 @@ class Config:
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 3600
     WTF_CSRF_SSL_STRICT = True
+
+    # Chave usada para cifrar as senhas do cofre.
+    # Gere uma com:
+    # python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+    COFRE_KEY = os.getenv("COFRE_KEY")
