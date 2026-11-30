@@ -22,11 +22,17 @@ def _derivar_chave(segredo):
 
 
 def _obter_fernet():
-    chave = current_app.config.get("COFRE_KEY")
+    # A COFRE_KEY tem prioridade. Quando não é definida, a chave é
+    # derivada do SECRET_KEY da aplicação (que sempre existe, pois é
+    # exigido no login). Assim o cofre funciona em qualquer ambiente.
+    chave = (
+        current_app.config.get("COFRE_KEY")
+        or current_app.config.get("SECRET_KEY")
+    )
 
     if not chave:
         raise RuntimeError(
-            "COFRE_KEY não configurada. Defina a variável de "
+            "COFRE_KEY/SECRET_KEY não configuradas. Defina a variável de "
             "ambiente COFRE_KEY com uma chave Fernet."
         )
 
