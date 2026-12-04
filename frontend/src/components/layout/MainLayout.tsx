@@ -28,6 +28,8 @@ interface ItemMenu {
   icon: ReactNode
   label: string
   permissao: string | null
+  // Quando true, o item não aparece no sidebar (a rota continua ativa).
+  oculto?: boolean
 }
 
 const menuItems: ItemMenu[] = [
@@ -36,30 +38,35 @@ const menuItems: ItemMenu[] = [
     icon: <LayoutDashboard size={18} />,
     label: 'Dashboard',
     permissao: 'inventario.visualizar',
+    oculto: true,
   },
   {
     key: '/inventarios',
     icon: <ClipboardList size={18} />,
     label: 'Inventários',
     permissao: 'inventario.visualizar',
+    oculto: true,
   },
   {
     key: '/setores',
     icon: <Building2 size={18} />,
     label: 'Setores',
     permissao: 'setores.visualizar',
+    oculto: true,
   },
   {
     key: '/contagens',
     icon: <ScanBarcode size={18} />,
     label: 'Contagens',
     permissao: 'contagem.visualizar',
+    oculto: true,
   },
   {
     key: '/recontagens',
     icon: <RefreshCcw size={18} />,
     label: 'Recontagens',
     permissao: 'recontagem.visualizar',
+    oculto: true,
   },
   {
     key: '/coleta',
@@ -99,10 +106,13 @@ export default function MainLayout() {
   const itensMenu = useMemo(
     () =>
       menuItems
+        .filter((item) => !item.oculto)
         .filter(
           (item) => !item.permissao || temPermissao(item.permissao),
         )
-        .map(({ permissao: _permissao, ...item }) => item),
+        .map(
+          ({ permissao: _permissao, oculto: _oculto, ...item }) => item,
+        ),
     [temPermissao],
   )
 

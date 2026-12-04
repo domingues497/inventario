@@ -381,13 +381,13 @@ def relatorio_coleta(coleta_id):
     }
 
 
-def gerar_txt_coleta(coleta_id):
+def gerar_txt_coleta(coleta_id, nome_arquivo=None):
     """
     Gera o conteúdo TXT da coleta avulsa.
 
     Formato: uma linha por código com codigo,quantidade,
-    separador vírgula e decimal ponto. O nome do arquivo
-    segue o padrão arq{id}.txt.
+    separador vírgula e decimal ponto. Mantém arq{id}.txt
+    como padrão quando nenhum nome personalizado é informado.
     """
 
     relatorio = relatorio_coleta(coleta_id)
@@ -409,7 +409,24 @@ def gerar_txt_coleta(coleta_id):
     if conteudo:
         conteudo += "\n"
 
-    nome_arquivo = f"arq{coleta_id}.txt"
+    if nome_arquivo is None:
+        nome_arquivo = f"arq{coleta_id}.txt"
+    else:
+        nome_arquivo = str(nome_arquivo).strip()
+        if not nome_arquivo:
+            raise ValueError("Informe o nome do arquivo.")
+        # Evita caminhos e caracteres incompatíveis em nomes de arquivo.
+        nome_arquivo = nome_arquivo.replace("\\", "_").replace("/", "_")
+        nome_arquivo = "".join(
+            caractere for caractere in nome_arquivo
+            if caractere.isalnum() or caractere in " ._-()"
+        ).strip(" .")
+        if not nome_arquivo:
+            raise ValueError("O nome do arquivo informado é inválido.")
+        if not nome_arquivo.lower().endswith(".txt"):
+            nome_arquivo += ".txt"
+        if len(nome_arquivo) > 120:
+            raise ValueError("O nome do arquivo deve ter no máximo 120 caracteres.")
 
     return nome_arquivo, conteudo, relatorio
 

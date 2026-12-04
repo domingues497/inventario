@@ -13,7 +13,9 @@ from app.services.coleta_service import (
     registrar_item,
     desfazer_ultimo_item,
     finalizar_coleta,
+    gerar_txt_coleta,
 )
+from app.services.email_service import enviar_arquivo_coleta
 
 
 coletas_bp = Blueprint("coletas", __name__)
@@ -256,11 +258,46 @@ def finalizar_coleta_rota(coleta_id):
     Finaliza a coleta. O próximo acesso cria uma nova coleta.
     """
 
+    dados = request.get_json(silent=True) or {}
+    nome_arquivo = str(dados.get("nome_arquivo") or "").strip()
+    if not nome_arquivo:
+        return jsonify({
+            "success": False,
+            "message": "Informe o nome do arquivo para finalizar a coleta."
+        }), 400
+
     try:
+        # Gera o conteúdo antes da finalização para validar a coleta e o nome.
+        nome_arquivo, conteudo, _ = gerar_txt_coleta(coleta_id, nome_arquivo)
         resultado = finalizar_coleta(
             coleta_id=coleta_id,
             operador_id=current_user.id
         )
+
+        try:
+            destinatarios = enviar_arquivo_coleta(
+                nome_arquivo=nome_arquivo,
+                conteudo=conteudo,
+                coleta_id=coleta_id,
+            )
+            resultado["email_enviado"] = True
+            resultado["destinatarios"] = destinatarios
+            resultado["nome_arquivo"] = nome_arquivo
+            resultado["message"] = (
+                f"Coleta {coleta_id} finalizada e arquivo enviado por e-mail."
+            )
+        except Exception as erro_email:
+            # A coleta já foi finalizada. Não reportar falha de finalização
+            # por uma indisponibilidade isolada do serviço de e-mail.
+            app_logger = __import__("logging").getLogger(__name__)
+            app_logger.exception("Falha ao enviar arquivo da coleta %s", coleta_id)
+            resultado["email_enviado"] = False
+            resultado["nome_arquivo"] = nome_arquivo
+            resultado["message"] = (
+                f"Coleta {coleta_id} finalizada, mas o e-mail não foi enviado. "
+                "Verifique a configuração SMTP ou solicite o reenvio."
+            )
+            resultado["email_erro"] = str(erro_email)[:250]
 
         return jsonify(resultado), 200
 

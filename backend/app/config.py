@@ -67,3 +67,14 @@ class Config:
     # Gere uma com:
     # python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
     COFRE_KEY = os.getenv("COFRE_KEY")
+
+    # SMTP usado para enviar o arquivo da coleta por e-mail.
+    SMTP_HOST = os.getenv("SMTP_HOST")
+    SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USERNAME = os.getenv("SMTP_USERNAME")
+    SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
+    SMTP_FROM = os.getenv("SMTP_FROM") or os.getenv("SMTP_USERNAME")
+    # Destinatários separados por vírgula. Quando vazio, envia para o
+    # próprio remetente (SMTP_FROM).
+    SMTP_TO = os.getenv("SMTP_TO", "")
+    SMTP_TIMEOUT = int(os.getenv("SMTP_TIMEOUT", "30"))

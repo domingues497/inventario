@@ -101,6 +101,8 @@ export default function Coleta() {
   const [enviando, setEnviando] = useState(false)
   const [desfazendo, setDesfazendo] = useState(false)
   const [finalizando, setFinalizando] = useState(false)
+  const [finalizacaoAberta, setFinalizacaoAberta] = useState(false)
+  const [nomeArquivo, setNomeArquivo] = useState('')
 
   const [pesavelAberto, setPesavelAberto] = useState(false)
   const [codigoPesavel, setCodigoPesavel] = useState('')
@@ -367,30 +369,44 @@ export default function Coleta() {
 
   const solicitarFinalizacao = () => {
     if (!coleta) return
+    setNomeArquivo(`coleta_${coleta.id}`)
+    setFinalizacaoAberta(true)
+  }
 
-    Modal.confirm({
-      title: 'Finalizar coleta',
-      content:
-        'Após finalizar, esta coleta será encerrada e um novo registro será iniciado no próximo acesso. Deseja continuar?',
-      okText: 'Finalizar',
-      cancelText: 'Cancelar',
-      okButtonProps: { danger: true },
-      onOk: async () => {
-        setFinalizando(true)
+  const confirmarFinalizacao = async () => {
+    if (!coleta) return
 
-        try {
-          await api.post(`/coletas/${coleta.id}/finalizar`)
+    const nomeInformado = nomeArquivo.trim()
+    if (!nomeInformado) {
+      mensagemApi.warning('Informe o nome do arquivo.')
+      return
+    }
 
-          mensagemApi.success('Coleta finalizada com sucesso.')
-          await abrirColeta()
-          inputLeituraRef.current?.focus()
-        } catch (erroCapturado: unknown) {
-          mensagemApi.error(extrairMensagemErro(erroCapturado))
-        } finally {
-          setFinalizando(false)
-        }
-      },
-    })
+    setFinalizando(true)
+
+    try {
+      const resposta = await api.post<{
+        success: boolean
+        message: string
+        email_enviado?: boolean
+        nome_arquivo?: string
+      }>(`/coletas/${coleta.id}/finalizar`, {
+        nome_arquivo: nomeInformado,
+      })
+
+      setFinalizacaoAberta(false)
+      if (resposta.data.email_enviado) {
+        mensagemApi.success(resposta.data.message || 'Coleta finalizada e e-mail enviado.')
+      } else {
+        mensagemApi.warning(resposta.data.message || 'Coleta finalizada, mas o e-mail não foi enviado.')
+      }
+      await abrirColeta()
+      inputLeituraRef.current?.focus()
+    } catch (erroCapturado: unknown) {
+      mensagemApi.error(extrairMensagemErro(erroCapturado))
+    } finally {
+      setFinalizando(false)
+    }
   }
 
   const renderConteudo = () => {
@@ -605,6 +621,35 @@ export default function Coleta() {
       </div>
 
       {renderConteudo()}
+
+      <Modal
+        title="Finalizar coleta"
+        open={finalizacaoAberta}
+        onCancel={() => setFinalizacaoAberta(false)}
+        destroyOnClose
+        okText="Finalizar e enviar"
+        cancelText="Cancelar"
+        okButtonProps={{ danger: true, loading: finalizando }}
+        onOk={() => void confirmarFinalizacao()}
+        closable={!finalizando}
+        maskClosable={!finalizando}
+      >
+        <p className="coleta-modal-aviso">
+          Informe o nome do arquivo TXT. Após a finalização, o arquivo será
+          enviado automaticamente aos destinatários configurados.
+        </p>
+        <Input
+          size="large"
+          autoFocus
+          maxLength={120}
+          disabled={finalizando}
+          addonAfter=".txt"
+          value={nomeArquivo.replace(/\.txt$/i, '')}
+          onChange={(evento) => setNomeArquivo(evento.target.value.replace(/\.txt$/i, ''))}
+          onPressEnter={() => void confirmarFinalizacao()}
+          placeholder="Ex.: coleta_001"
+        />
+      </Modal>
 
       <Modal
         title="Produto pesável"
