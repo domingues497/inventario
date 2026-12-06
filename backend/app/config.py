@@ -1,5 +1,4 @@
 import os
-from datetime import timedelta
 
 from dotenv import load_dotenv
 
@@ -46,7 +45,10 @@ class Config:
     LDAP_USE_SSL = False
     LDAP_CONNECT_TIMEOUT = 5
 
-    # Sessões
+    # Sessões.
+    # O cookie NÃO é permanente: vale enquanto o navegador estiver
+    # aberto. A validade real é controlada pela tabela
+    # inventario.usuario_sessoes (login único).
     SESSION_COOKIE_NAME = "inventario_session"
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SECURE = env_bool(
@@ -55,8 +57,10 @@ class Config:
     )
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
-    SESSION_REFRESH_EACH_REQUEST = True
+    # Tempo (segundos) sem heartbeat até considerar a sessão abandonada
+    # (navegador fechado sem logout), liberando o login em outro
+    # dispositivo. Deve ser maior que o intervalo de heartbeat do front.
+    SESSION_STALE_SECONDS = int(os.getenv("SESSION_STALE_SECONDS", "150"))
 
     # Proteção CSRF
     WTF_CSRF_ENABLED = True

@@ -12,6 +12,13 @@ from flask_wtf.csrf import generate_csrf
 
 from app.services.autorizacao_service import listar_permissoes_usuario
 from app.services.ldap_service import authenticate_ldap
+from app.services.sessao_service import (
+    SessaoAtivaError,
+    SessaoNaoRegistradaError,
+    atualizar_ultimo_acesso,
+    encerrar_sessao,
+    registrar_sessao
+)
 from app.services.usuario_service import sincronizar_usuario
 
 
@@ -75,12 +82,47 @@ def login():
             "message": "Usuário inativo. Procure o administrador do sistema."
         }), 403
 
+    ip = (request.headers.get("X-Forwarded-For") or
+          request.remote_addr or "")
+    ip = ip.split(",")[0].strip()[:64]
+    agente = (request.headers.get("User-Agent") or "")[:255]
+
+    try:
+        token = registrar_sessao(usuario.id, ip=ip, user_agent=agente)
+
+    except SessaoAtivaError as erro:
+        logger.warning(
+            "Login bloqueado (sessão ativa em outro dispositivo): %s",
+            usuario.login_ad
+        )
+
+        return jsonify({
+            "success": False,
+            "code": "sessao_ativa",
+            "message": str(erro)
+        }), 409
+
+    except SessaoNaoRegistradaError as erro:
+        logger.error(
+            "Sessão não registrada no banco para %s.",
+            usuario.login_ad
+        )
+
+        return jsonify({
+            "success": False,
+            "code": "sessao_nao_gravada",
+            "message": str(erro)
+        }), 503
+
     if not login_user(usuario, remember=False, fresh=True):
+        encerrar_sessao(usuario.id, token)
+
         return jsonify({
             "success": False,
             "message": "Acesso não autorizado."
         }), 403
-    session.permanent = True 
+
+    session["sid"] = token
 
     return jsonify({
         "success": True,
@@ -115,6 +157,24 @@ def me():
     })
 
 
+@auth_bp.post("/heartbeat")
+@login_required
+def heartbeat():
+    """
+    Renova o heartbeat da sessão, mantendo-a ativa enquanto o
+    navegador estiver aberto.
+    """
+
+    if not atualizar_ultimo_acesso(current_user.id, session.get("sid")):
+        return jsonify({
+            "success": False,
+            "code": "sessao_invalida",
+            "message": "Sessão encerrada."
+        }), 401
+
+    return jsonify({"success": True})
+
+
 @auth_bp.post("/logout")
 @login_required
 def logout():
@@ -122,6 +182,7 @@ def logout():
     Encerra a sessão atual.
     """
 
+    encerrar_sessao(current_user.id)
     logout_user()
 
     return jsonify({

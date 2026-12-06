@@ -1,0 +1,178 @@
+import logging
+import secrets
+from datetime import datetime, timedelta, timezone
+
+from flask import current_app
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+
+from app.extensions import db
+from app.models.usuario_sessao import UsuarioSessao
+
+
+logger = logging.getLogger(__name__)
+
+
+class SessaoAtivaError(Exception):
+    """Usuário já possui uma sessão ativa em outro dispositivo."""
+
+
+class SessaoNaoRegistradaError(Exception):
+    """Não foi possível gravar a sessão no banco de dados."""
+
+
+def _agora():
+    return datetime.now(timezone.utc)
+
+
+def _limite_abandono():
+    segundos = int(current_app.config.get("SESSION_STALE_SECONDS", 150))
+
+    return _agora() - timedelta(seconds=segundos)
+
+
+def _com_fuso(valor):
+    if valor is None:
+        return None
+
+    if valor.tzinfo is None:
+        return valor.replace(tzinfo=timezone.utc)
+
+    return valor
+
+
+def _buscar(usuario_id, para_atualizar=False):
+    consulta = select(UsuarioSessao).where(
+        UsuarioSessao.usuario_id == usuario_id
+    )
+
+    if para_atualizar:
+        consulta = consulta.with_for_update()
+
+    return db.session.execute(consulta).scalar_one_or_none()
+
+
+def validar_sessao(usuario_id, token):
+    """
+    Confere, direto no banco, se o token informado é o da sessão ativa
+    do usuário. Qualquer divergência invalida a sessão.
+    """
+
+    if not token:
+        return False
+
+    token_banco = db.session.execute(
+        select(UsuarioSessao.token).where(
+            UsuarioSessao.usuario_id == usuario_id
+        )
+    ).scalar_one_or_none()
+
+    return token_banco is not None and token_banco == token
+
+
+def registrar_sessao(usuario_id, ip=None, user_agent=None):
+    """
+    Registra a sessão única do usuário e devolve o token.
+
+    Bloqueia quando já existe uma sessão ativa (heartbeat recente).
+    Confirma, logo após gravar, que a linha persistiu no banco.
+    """
+
+    token = secrets.token_urlsafe(32)
+    agora = _agora()
+
+    try:
+        linha = _buscar(usuario_id, para_atualizar=True)
+
+        if linha is None:
+            db.session.add(UsuarioSessao(
+                usuario_id=usuario_id,
+                token=token,
+                ip=ip,
+                user_agent=user_agent
+            ))
+
+        else:
+            visto = _com_fuso(linha.ultimo_acesso_em)
+
+            if visto is not None and visto >= _limite_abandono():
+                db.session.rollback()
+
+                raise SessaoAtivaError(
+                    "Este usuário já está conectado em outro dispositivo. "
+                    "Encerre a sessão anterior ou aguarde alguns minutos "
+                    "e tente novamente."
+                )
+
+            linha.token = token
+            linha.criado_em = agora
+            linha.ultimo_acesso_em = agora
+            linha.ip = ip
+            linha.user_agent = user_agent
+
+        db.session.commit()
+
+    except SessaoAtivaError:
+        raise
+
+    except IntegrityError:
+        db.session.rollback()
+
+        raise SessaoAtivaError(
+            "Este usuário já está conectado em outro dispositivo. "
+            "Encerre a sessão anterior e tente novamente."
+        )
+
+    except Exception:
+        db.session.rollback()
+        logger.exception("Erro ao registrar a sessão do usuário.")
+
+        raise SessaoNaoRegistradaError(
+            "Não foi possível registrar a sessão no banco de dados. "
+            "Tente novamente."
+        )
+
+    # Confirma que a sessão realmente foi gravada no banco.
+    if not validar_sessao(usuario_id, token):
+        raise SessaoNaoRegistradaError(
+            "Não foi possível confirmar a sessão no banco de dados. "
+            "Tente novamente."
+        )
+
+    return token
+
+
+def atualizar_ultimo_acesso(usuario_id, token):
+    """
+    Renova o heartbeat da sessão. Retorna False quando o token não
+    corresponde mais à sessão ativa.
+    """
+
+    linha = _buscar(usuario_id)
+
+    if linha is None or linha.token != token:
+        return False
+
+    linha.ultimo_acesso_em = _agora()
+    db.session.commit()
+
+    return True
+
+
+def encerrar_sessao(usuario_id, token=None):
+    """
+    Remove a sessão ativa do usuário (logout).
+    """
+
+    linha = _buscar(usuario_id)
+
+    if linha is None:
+        return False
+
+    if token is not None and linha.token != token:
+        return False
+
+    db.session.delete(linha)
+    db.session.commit()
+
+    return True

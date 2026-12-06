@@ -3,15 +3,21 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 
+import { message } from 'antd'
 import axios from 'axios'
 import {
   authService,
   type Usuario,
 } from '../services/authService'
+import {
+  EVENTO_SESSAO_ENCERRADA,
+  limparTokenCSRF,
+} from '../services/api'
 
 interface AuthContextType {
   usuario: Usuario | null
@@ -31,6 +37,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [usuario, setUsuario] = useState<Usuario | null>(null)
   const [carregando, setCarregando] = useState(true)
+  const usuarioRef = useRef<Usuario | null>(null)
 
   const verificarSessao = useCallback(async () => {
     try {
@@ -46,6 +53,65 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     void verificarSessao()
   }, [verificarSessao])
+
+  useEffect(() => {
+    usuarioRef.current = usuario
+  }, [usuario])
+
+  // Encerra a sessão local quando o backend a invalida (expiração ou
+  // login em outro dispositivo) e avisa o usuário.
+  useEffect(() => {
+    const aoEncerrar = (evento: Event) => {
+      if (!usuarioRef.current) {
+        return
+      }
+
+      usuarioRef.current = null
+      setUsuario(null)
+      limparTokenCSRF()
+
+      const detalhe = (evento as CustomEvent<{ mensagem?: string }>).detail
+
+      message.warning(
+        detalhe?.mensagem ||
+          'Sua sessão foi encerrada. Faça login novamente.',
+      )
+    }
+
+    window.addEventListener(EVENTO_SESSAO_ENCERRADA, aoEncerrar)
+
+    return () => {
+      window.removeEventListener(EVENTO_SESSAO_ENCERRADA, aoEncerrar)
+    }
+  }, [])
+
+  // Mantém a sessão viva enquanto o navegador estiver aberto.
+  useEffect(() => {
+    if (!usuario) {
+      return
+    }
+
+    const enviar = () => {
+      void authService.heartbeat().catch(() => {
+        // O interceptor da API trata a sessão encerrada.
+      })
+    }
+
+    enviar()
+
+    const intervalo = window.setInterval(enviar, 60000)
+
+    const aoVoltar = () => enviar()
+
+    window.addEventListener('focus', aoVoltar)
+    document.addEventListener('visibilitychange', aoVoltar)
+
+    return () => {
+      window.clearInterval(intervalo)
+      window.removeEventListener('focus', aoVoltar)
+      document.removeEventListener('visibilitychange', aoVoltar)
+    }
+  }, [usuario])
 
   const login = async (username: string, password: string) => {
     try {

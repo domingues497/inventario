@@ -73,4 +73,45 @@ export function limparTokenCSRF(): void {
   csrfToken = null
 }
 
+// Evento disparado quando a sessão deixa de ser válida (expirada ou
+// encerrada por login em outro dispositivo).
+export const EVENTO_SESSAO_ENCERRADA = 'inventario:sessao-encerrada'
+
+interface ConfiguracaoComRetry extends InternalAxiosRequestConfig {
+  _csrfRetry?: boolean
+}
+
+// Repete automaticamente a requisição quando o token CSRF expirar,
+// evitando o erro 400 que impedia novas gravações.
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config as ConfiguracaoComRetry | undefined
+    const status = error.response?.status
+    const codigo = error.response?.data?.code
+    const url: string = config?.url || ''
+
+    if (status === 400 && codigo === 'csrf' && config && !config._csrfRetry) {
+      config._csrfRetry = true
+      await renovarTokenCSRF()
+      return api(config)
+    }
+
+    const rotaIgnorada =
+      url.includes('/auth/me') ||
+      url.includes('/auth/login') ||
+      url.includes('/auth/logout')
+
+    if (status === 401 && !rotaIgnorada) {
+      window.dispatchEvent(
+        new CustomEvent(EVENTO_SESSAO_ENCERRADA, {
+          detail: { mensagem: error.response?.data?.message },
+        }),
+      )
+    }
+
+    return Promise.reject(error)
+  },
+)
+
 export default api

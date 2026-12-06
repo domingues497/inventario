@@ -50,4 +50,8 @@ export const authService = {
       limparTokenCSRF()
     }
   },
+
+  async heartbeat(): Promise<void> {
+    await api.post('/auth/heartbeat')
+  },
 }
