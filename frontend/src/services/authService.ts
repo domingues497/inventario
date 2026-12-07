@@ -15,9 +15,25 @@ interface LoginResponse {
   usuario: Usuario
 }
 
+export interface EstadoSessao {
+  expira_em_segundos: number
+  limite_segundos: number
+}
+
 interface UsuarioResponse {
   success: boolean
   usuario: Usuario
+  sessao: EstadoSessao | null
+}
+
+interface HeartbeatResponse {
+  success: boolean
+  sessao: EstadoSessao
+}
+
+export interface SessaoAtual {
+  usuario: Usuario
+  sessao: EstadoSessao | null
 }
 
 interface LogoutResponse {
@@ -37,10 +53,13 @@ export const authService = {
     return response.data.usuario
   },
 
-  async usuarioAtual(): Promise<Usuario> {
+  async usuarioAtual(): Promise<SessaoAtual> {
     const response = await api.get<UsuarioResponse>('/auth/me')
 
-    return response.data.usuario
+    return {
+      usuario: response.data.usuario,
+      sessao: response.data.sessao,
+    }
   },
 
   async logout(): Promise<void> {
@@ -51,7 +70,9 @@ export const authService = {
     }
   },
 
-  async heartbeat(): Promise<void> {
-    await api.post('/auth/heartbeat')
+  async heartbeat(): Promise<EstadoSessao | null> {
+    const response = await api.post<HeartbeatResponse>('/auth/heartbeat')
+
+    return response.data.sessao ?? null
   },
 }

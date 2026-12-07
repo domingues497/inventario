@@ -16,6 +16,7 @@ import {
   Users,
   KeyRound,
   MonitorSmartphone,
+  Clock,
 } from 'lucide-react'
 import { Avatar, Dropdown, Layout, Menu as AntMenu, Button, Grid, message } from 'antd'
 import type { MenuProps } from 'antd'
@@ -23,6 +24,20 @@ import { useAuth } from '../../hooks/AuthContext'
 import './MainLayout.css'
 
 const { Sider, Header, Content } = Layout
+
+// Abaixo deste tempo restante o contador da sessão entra em alerta.
+const SEGUNDOS_ALERTA = 120
+
+function formatarTempo(totalSegundos: number): string {
+  const segundos = Math.max(0, totalSegundos)
+  const horas = Math.floor(segundos / 3600)
+  const minutos = Math.floor((segundos % 3600) / 60)
+  const restantes = segundos % 60
+
+  const doisDigitos = (valor: number) => String(valor).padStart(2, '0')
+
+  return `${doisDigitos(horas)}:${doisDigitos(minutos)}:${doisDigitos(restantes)}`
+}
 
 interface ItemMenu {
   key: string
@@ -106,7 +121,7 @@ export default function MainLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const { usuario, logout, temPermissao } = useAuth()
+  const { usuario, logout, temPermissao, segundosRestantes } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const screens = Grid.useBreakpoint()
@@ -258,6 +273,20 @@ export default function MainLayout() {
           </div>
 
           <div className="header-right">
+            {segundosRestantes !== null && (
+              <div
+                className={`header-session ${
+                  segundosRestantes <= SEGUNDOS_ALERTA
+                    ? 'header-session--alerta'
+                    : ''
+                }`}
+                title="Tempo restante até a sessão expirar por inatividade"
+              >
+                <Clock size={15} />
+                <span>{formatarTempo(segundosRestantes)}</span>
+              </div>
+            )}
+
             <Dropdown
               menu={{
                 items: userMenu,

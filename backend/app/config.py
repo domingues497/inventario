@@ -62,6 +62,19 @@ class Config:
     # dispositivo. Deve ser maior que o intervalo de heartbeat do front.
     SESSION_STALE_SECONDS = int(os.getenv("SESSION_STALE_SECONDS", "150"))
 
+    # Tempo (segundos) de inatividade até a sessão expirar. Só ações
+    # reais no sistema renovam esse tempo — o heartbeat automático NÃO
+    # conta. Padrão: 120 minutos.
+    SESSION_IDLE_SECONDS = int(
+        os.getenv("SESSION_IDLE_SECONDS", "7200")
+    )
+
+    # Intervalo mínimo (segundos) entre gravações da atividade no banco,
+    # para não escrever a cada requisição.
+    SESSION_ACTIVITY_THROTTLE = int(
+        os.getenv("SESSION_ACTIVITY_THROTTLE", "30")
+    )
+
     # Proteção CSRF
     WTF_CSRF_ENABLED = True
     WTF_CSRF_TIME_LIMIT = 3600

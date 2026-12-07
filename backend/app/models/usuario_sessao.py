@@ -62,6 +62,15 @@ class UsuarioSessao(db.Model):
         server_default=func.current_timestamp()
     )
 
+    # Última ação real do usuário (registrar item, salvar, navegar).
+    # O heartbeat automático não a atualiza — serve para expirar a
+    # sessão por inatividade.
+    ultima_atividade_em = db.Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.current_timestamp()
+    )
+
     ip = db.Column(String(64), nullable=True)
 
     user_agent = db.Column(String(255), nullable=True)

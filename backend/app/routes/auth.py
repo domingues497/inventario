@@ -17,6 +17,7 @@ from app.services.sessao_service import (
     SessaoNaoRegistradaError,
     atualizar_ultimo_acesso,
     encerrar_sessao,
+    estado_sessao,
     registrar_sessao
 )
 from app.services.usuario_service import sincronizar_usuario
@@ -141,7 +142,8 @@ def login():
 @login_required
 def me():
     """
-    Retorna os dados do usuário da sessão atual.
+    Retorna os dados do usuário da sessão atual e o tempo restante
+    até a sessão expirar por inatividade.
     """
 
     return jsonify({
@@ -153,7 +155,8 @@ def me():
             "email": current_user.email,
             "ativo": current_user.ativo,
             "permissoes": listar_permissoes_usuario(current_user.id)
-        }
+        },
+        "sessao": estado_sessao(current_user.id, session.get("sid"))
     })
 
 
@@ -162,17 +165,23 @@ def me():
 def heartbeat():
     """
     Renova o heartbeat da sessão, mantendo-a ativa enquanto o
-    navegador estiver aberto.
+    navegador estiver aberto, e informa o tempo restante até a
+    expiração por inatividade.
     """
 
-    if not atualizar_ultimo_acesso(current_user.id, session.get("sid")):
+    estado = atualizar_ultimo_acesso(current_user.id, session.get("sid"))
+
+    if estado is None:
         return jsonify({
             "success": False,
             "code": "sessao_invalida",
             "message": "Sessão encerrada."
         }), 401
 
-    return jsonify({"success": True})
+    return jsonify({
+        "success": True,
+        "sessao": estado
+    })
 
 
 @auth_bp.post("/logout")

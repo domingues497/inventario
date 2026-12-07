@@ -12,6 +12,7 @@ import { message } from 'antd'
 import axios from 'axios'
 import {
   authService,
+  type EstadoSessao,
   type Usuario,
 } from '../services/authService'
 import {
@@ -23,6 +24,8 @@ interface AuthContextType {
   usuario: Usuario | null
   carregando: boolean
   autenticado: boolean
+  // Segundos restantes até a sessão expirar por inatividade.
+  segundosRestantes: number | null
   login: (username: string, password: string) => Promise<void>
   logout: () => Promise<void>
   temPermissao: (codigo: string) => boolean
@@ -37,18 +40,35 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [usuario, setUsuario] = useState<Usuario | null>(null)
   const [carregando, setCarregando] = useState(true)
+  const [segundosRestantes, setSegundosRestantes] = useState<number | null>(null)
   const usuarioRef = useRef<Usuario | null>(null)
+  // Instante (epoch ms) em que a sessão expira por inatividade.
+  const expiraEmRef = useRef<number | null>(null)
+
+  const definirPrazo = useCallback((estado?: EstadoSessao | null) => {
+    if (!estado) {
+      expiraEmRef.current = null
+      setSegundosRestantes(null)
+      return
+    }
+
+    const restante = Math.max(0, estado.expira_em_segundos)
+    expiraEmRef.current = Date.now() + restante * 1000
+    setSegundosRestantes(restante)
+  }, [])
 
   const verificarSessao = useCallback(async () => {
     try {
-      const usuarioAtual = await authService.usuarioAtual()
-      setUsuario(usuarioAtual)
+      const dados = await authService.usuarioAtual()
+      setUsuario(dados.usuario)
+      definirPrazo(dados.sessao)
     } catch {
       setUsuario(null)
+      definirPrazo(null)
     } finally {
       setCarregando(false)
     }
-  }, [])
+  }, [definirPrazo])
 
   useEffect(() => {
     void verificarSessao()
@@ -68,6 +88,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       usuarioRef.current = null
       setUsuario(null)
+      expiraEmRef.current = null
+      setSegundosRestantes(null)
       limparTokenCSRF()
 
       const detalhe = (evento as CustomEvent<{ mensagem?: string }>).detail
@@ -85,16 +107,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [])
 
-  // Mantém a sessão viva enquanto o navegador estiver aberto.
+  // Mantém a sessão viva enquanto o navegador estiver aberto e
+  // atualiza o tempo restante até a expiração por inatividade.
   useEffect(() => {
     if (!usuario) {
       return
     }
 
     const enviar = () => {
-      void authService.heartbeat().catch(() => {
-        // O interceptor da API trata a sessão encerrada.
-      })
+      void authService
+        .heartbeat()
+        .then((estado) => definirPrazo(estado))
+        .catch(() => {
+          // O interceptor da API trata a sessão encerrada.
+        })
     }
 
     enviar()
@@ -111,6 +137,40 @@ export function AuthProvider({ children }: AuthProviderProps) {
       window.removeEventListener('focus', aoVoltar)
       document.removeEventListener('visibilitychange', aoVoltar)
     }
+  }, [usuario, definirPrazo])
+
+  // Contador regressivo local: a cada segundo recalcula o tempo
+  // restante e encerra a sessão quando o prazo por inatividade acaba.
+  useEffect(() => {
+    if (!usuario) {
+      return
+    }
+
+    const contador = window.setInterval(() => {
+      if (expiraEmRef.current === null) {
+        return
+      }
+
+      const restante = Math.max(
+        0,
+        Math.round((expiraEmRef.current - Date.now()) / 1000),
+      )
+
+      setSegundosRestantes(restante)
+
+      if (restante <= 0) {
+        window.dispatchEvent(
+          new CustomEvent(EVENTO_SESSAO_ENCERRADA, {
+            detail: {
+              mensagem:
+                'Sua sessão expirou por inatividade. Faça login novamente.',
+            },
+          }),
+        )
+      }
+    }, 1000)
+
+    return () => window.clearInterval(contador)
   }, [usuario])
 
   const login = async (username: string, password: string) => {
@@ -138,6 +198,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       await authService.logout()
     } finally {
       setUsuario(null)
+      expiraEmRef.current = null
+      setSegundosRestantes(null)
     }
   }
 
@@ -152,6 +214,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         usuario,
         carregando,
         autenticado: usuario !== null,
+        segundosRestantes,
         login,
         logout,
         temPermissao,

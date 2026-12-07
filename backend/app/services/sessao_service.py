@@ -32,6 +32,25 @@ def _limite_abandono():
     return _agora() - timedelta(seconds=segundos)
 
 
+def _segundos_inatividade():
+    return int(current_app.config.get("SESSION_IDLE_SECONDS", 7200))
+
+
+def _restante(linha, agora):
+    """
+    Segundos restantes até a sessão expirar por inatividade.
+    """
+
+    referencia = _com_fuso(linha.ultima_atividade_em)
+
+    if referencia is None:
+        referencia = _com_fuso(linha.ultimo_acesso_em) or agora
+
+    restante = _segundos_inatividade() - (agora - referencia).total_seconds()
+
+    return max(0, int(restante))
+
+
 def _com_fuso(valor):
     if valor is None:
         return None
@@ -77,6 +96,60 @@ def validar_sessao(usuario_id, token):
     return token_banco is not None and token_banco == token
 
 
+def verificar_atividade(usuario_id, token, renovar=False):
+    """
+    Confere a validade da sessão (token + inatividade).
+
+    Quando `renovar` é True e a sessão continua válida, atualiza a
+    marca de última atividade — respeitando SESSION_ACTIVITY_THROTTLE
+    para não gravar a cada requisição. O heartbeat automático NÃO deve
+    renovar, senão a sessão nunca expiraria por inatividade.
+
+    Retorna True se a sessão continua válida; False caso contrário.
+    """
+
+    linha = _buscar(usuario_id)
+
+    if linha is None or linha.token != token:
+        return False
+
+    agora = _agora()
+
+    if _restante(linha, agora) <= 0:
+        return False
+
+    if renovar:
+        throttle = int(
+            current_app.config.get("SESSION_ACTIVITY_THROTTLE", 30)
+        )
+        referencia = _com_fuso(linha.ultima_atividade_em) or agora
+
+        if (agora - referencia).total_seconds() >= throttle:
+            linha.ultima_atividade_em = agora
+            db.session.commit()
+
+    return True
+
+
+def estado_sessao(usuario_id, token):
+    """
+    Devolve o tempo restante da sessão (sem renovar nada), ou None
+    quando a sessão não é mais válida.
+    """
+
+    linha = _buscar(usuario_id)
+
+    if linha is None or linha.token != token:
+        return None
+
+    agora = _agora()
+
+    return {
+        "limite_segundos": _segundos_inatividade(),
+        "expira_em_segundos": _restante(linha, agora)
+    }
+
+
 def registrar_sessao(usuario_id, ip=None, user_agent=None):
     """
     Registra a sessão única do usuário e devolve o token.
@@ -114,6 +187,7 @@ def registrar_sessao(usuario_id, ip=None, user_agent=None):
             linha.token = token
             linha.criado_em = agora
             linha.ultimo_acesso_em = agora
+            linha.ultima_atividade_em = agora
             linha.ip = ip
             linha.user_agent = user_agent
 
@@ -151,19 +225,24 @@ def registrar_sessao(usuario_id, ip=None, user_agent=None):
 
 def atualizar_ultimo_acesso(usuario_id, token):
     """
-    Renova o heartbeat da sessão. Retorna False quando o token não
-    corresponde mais à sessão ativa.
+    Renova o heartbeat da sessão (navegador aberto) SEM renovar a
+    atividade. Devolve o tempo restante da sessão, ou None quando o
+    token não corresponde mais à sessão ativa.
     """
 
     linha = _buscar(usuario_id)
 
     if linha is None or linha.token != token:
-        return False
+        return None
 
-    linha.ultimo_acesso_em = _agora()
+    agora = _agora()
+    linha.ultimo_acesso_em = agora
     db.session.commit()
 
-    return True
+    return {
+        "limite_segundos": _segundos_inatividade(),
+        "expira_em_segundos": _restante(linha, agora)
+    }
 
 
 def encerrar_sessao(usuario_id, token=None):

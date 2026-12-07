@@ -8,7 +8,7 @@ from app.config import Config
 from app.extensions import db, migrate, login_manager, csrf
 from app.models import Usuario
 from app.routes import register_routes
-from app.services.sessao_service import validar_sessao
+from app.services.sessao_service import verificar_atividade
 
 
 logger = logging.getLogger(__name__)
@@ -52,8 +52,9 @@ def load_user(user_id):
     """
     Recupera o usuário da sessão.
 
-    Usuários inativos e sessões que não correspondem à sessão ativa
-    registrada no banco (login único) não mantêm a sessão válida.
+    Usuários inativos, sessões que não correspondem à sessão ativa
+    registrada no banco (login único) ou sessões expiradas por
+    inatividade não mantêm a sessão válida.
     """
 
     try:
@@ -65,7 +66,15 @@ def load_user(user_id):
     if usuario is None or not usuario.ativo:
         return None
 
-    if not validar_sessao(usuario.id, session.get("sid")):
+    # Toda ação real renova o prazo de inatividade. O heartbeat
+    # automático não conta — senão a sessão nunca expiraria.
+    renovar = not request.path.endswith("/auth/heartbeat")
+
+    if not verificar_atividade(
+        usuario.id,
+        session.get("sid"),
+        renovar=renovar
+    ):
         return None
 
     return usuario
