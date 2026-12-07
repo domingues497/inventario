@@ -73,6 +73,7 @@ interface ColetaResumo {
   operador_id: number
   operador: string | null
   total_itens: number
+  ultimo_registro_em: string | null
   aberta_em: string | null
   finalizada_em: string | null
 }
@@ -395,6 +396,13 @@ export default function Relatorios() {
       align: 'right',
     },
     {
+      title: 'Último registro',
+      dataIndex: 'ultimo_registro_em',
+      key: 'ultimo_registro_em',
+      width: 160,
+      render: (valor: string | null) => formatarData(valor),
+    },
+    {
       title: 'Aberta em',
       dataIndex: 'aberta_em',
       key: 'aberta_em',
@@ -692,7 +700,7 @@ export default function Relatorios() {
             loading={carregandoColetas}
             pagination={{ pageSize: 10, showSizeChanger: false }}
             size="middle"
-            scroll={{ x: 900 }}
+            scroll={{ x: 1060 }}
             locale={{
               emptyText: (
                 <Empty

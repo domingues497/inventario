@@ -468,6 +468,18 @@ def listar_coletas():
         ).all()
     )
 
+    # Momento do último registro ativo de cada coleta.
+    ultimo_por_coleta = dict(
+        db.session.execute(
+            select(
+                InventarioColetaItem.coleta_id,
+                func.max(InventarioColetaItem.lida_em)
+            )
+            .where(InventarioColetaItem.status == "ATIVA")
+            .group_by(InventarioColetaItem.coleta_id)
+        ).all()
+    )
+
     operadores = dict(
         db.session.execute(
             select(Usuario.id, Usuario.nome)
@@ -477,12 +489,18 @@ def listar_coletas():
     lista = []
 
     for coleta in coletas:
+        ultimo_registro = ultimo_por_coleta.get(coleta.id)
+
         lista.append({
             "id": coleta.id,
             "status": coleta.status,
             "operador_id": coleta.operador_id,
             "operador": operadores.get(coleta.operador_id),
             "total_itens": itens_por_coleta.get(coleta.id, 0),
+            "ultimo_registro_em": (
+                ultimo_registro.isoformat()
+                if ultimo_registro else None
+            ),
             "aberta_em": (
                 coleta.aberta_em.isoformat()
                 if coleta.aberta_em else None
