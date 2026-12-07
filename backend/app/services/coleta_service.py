@@ -114,7 +114,21 @@ def consultar_coleta(coleta_id, operador_id=None):
         )
     ) or Decimal("0")
 
-    total_itens = db.session.scalar(
+    # Itens distintos: conta cada código lido uma única vez, mesmo
+    # que tenha sido registrado várias vezes na coleta.
+    total_distintos = db.session.scalar(
+        select(
+            func.count(
+                func.distinct(InventarioColetaItem.codigo_lido)
+            )
+        ).where(
+            InventarioColetaItem.coleta_id == coleta.id,
+            InventarioColetaItem.status == "ATIVA"
+        )
+    ) or 0
+
+    # Registros: quantidade de leituras ativas (cada bipe/pesagem).
+    total_registros = db.session.scalar(
         select(func.count()).where(
             InventarioColetaItem.coleta_id == coleta.id,
             InventarioColetaItem.status == "ATIVA"
@@ -124,7 +138,8 @@ def consultar_coleta(coleta_id, operador_id=None):
     return {
         "success": True,
         "coleta": coleta.to_dict(),
-        "total_itens": total_itens,
+        "total_distintos": total_distintos,
+        "total_registros": total_registros,
         "total_unidades": str(total_unidades),
         "itens": [item.to_dict() for item in itens]
     }

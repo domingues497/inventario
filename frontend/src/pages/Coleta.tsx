@@ -49,7 +49,8 @@ interface ColetaItem {
 interface ColetaResponse {
   success: boolean
   coleta: ColetaResumo
-  total_itens: number
+  total_distintos: number
+  total_registros: number
   total_unidades: string
   itens: ColetaItem[]
   message?: string
@@ -91,7 +92,8 @@ function formatarHora(data: string | null): string {
 export default function Coleta() {
   const [coleta, setColeta] = useState<ColetaResumo | null>(null)
   const [itens, setItens] = useState<ColetaItem[]>([])
-  const [totalItens, setTotalItens] = useState(0)
+  const [totalDistintos, setTotalDistintos] = useState(0)
+  const [totalRegistros, setTotalRegistros] = useState(0)
   const [totalUnidades, setTotalUnidades] = useState('0')
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
@@ -131,7 +133,8 @@ export default function Coleta() {
   const aplicarResposta = (dados: ColetaResponse) => {
     setColeta(dados.coleta)
     setItens(dados.itens ?? [])
-    setTotalItens(dados.total_itens ?? 0)
+    setTotalDistintos(dados.total_distintos ?? 0)
+    setTotalRegistros(dados.total_registros ?? 0)
     setTotalUnidades(dados.total_unidades ?? '0')
   }
 
@@ -442,7 +445,7 @@ export default function Coleta() {
         <Card className="coleta-historico-card" bordered={false}>
           <div className="coleta-historico-heading">
             <h3>Últimos registros</h3>
-            <Tag color="blue">{totalItens} itens</Tag>
+            <Tag color="blue">{totalRegistros} registros</Tag>
           </div>
 
           <div className="coleta-historico-lista">
@@ -573,8 +576,14 @@ export default function Coleta() {
             <div className="coleta-totais">
               <div className="coleta-total-item">
                 <Boxes size={17} />
-                <span>Itens</span>
-                <strong>{formatarQuantidade(totalItens)}</strong>
+                <span>Itens distintos</span>
+                <strong>{formatarQuantidade(totalDistintos)}</strong>
+              </div>
+
+              <div className="coleta-total-item">
+                <ScanBarcode size={17} />
+                <span>Registros</span>
+                <strong>{formatarQuantidade(totalRegistros)}</strong>
               </div>
 
               <div className="coleta-total-item">
