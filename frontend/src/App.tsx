@@ -10,6 +10,7 @@ import Relatorios from './pages/Relatorios'
 import Coleta from './pages/Coleta'
 import Usuarios from './pages/Usuarios'
 import Cofre from './pages/Cofre'
+import XAdmin from './pages/XAdmin'
 import MainLayout from './components/layout/MainLayout'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 import GuardPermissao from './components/layout/GuardPermissao'
@@ -91,6 +92,15 @@ export default function App() {
           />
 
           <Route path="/cofre" element={<Cofre />} />
+
+          <Route
+            path="/xadmin"
+            element={
+              <GuardPermissao permissao="usuarios.gerenciar">
+                <XAdmin />
+              </GuardPermissao>
+            }
+          />
         </Route>
       </Route>
 

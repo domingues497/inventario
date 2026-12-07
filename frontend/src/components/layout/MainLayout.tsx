@@ -15,6 +15,7 @@ import {
   UserRound,
   Users,
   KeyRound,
+  MonitorSmartphone,
 } from 'lucide-react'
 import { Avatar, Dropdown, Layout, Menu as AntMenu, Button, Grid, message } from 'antd'
 import type { MenuProps } from 'antd'
@@ -91,6 +92,13 @@ const menuItems: ItemMenu[] = [
     icon: <KeyRound size={18} />,
     label: 'Cofre de senhas',
     permissao: null,
+  },
+  {
+    key: '/xadmin',
+    icon: <MonitorSmartphone size={18} />,
+    label: 'Sessões ativas',
+    permissao: 'usuarios.gerenciar',
+    oculto: true,
   },
 ]
 

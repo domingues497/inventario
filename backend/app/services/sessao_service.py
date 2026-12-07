@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
+from app.models.usuario import Usuario
 from app.models.usuario_sessao import UsuarioSessao
 
 
@@ -39,6 +40,12 @@ def _com_fuso(valor):
         return valor.replace(tzinfo=timezone.utc)
 
     return valor
+
+
+def _iso(valor):
+    valor = _com_fuso(valor)
+
+    return valor.isoformat() if valor else None
 
 
 def _buscar(usuario_id, para_atualizar=False):
@@ -176,3 +183,36 @@ def encerrar_sessao(usuario_id, token=None):
     db.session.commit()
 
     return True
+
+
+def listar_sessoes():
+    """
+    Lista as sessões registradas com os dados do usuário e um indicador
+    de atividade (heartbeat recente).
+    """
+
+    limite = _limite_abandono()
+
+    linhas = db.session.execute(
+        select(UsuarioSessao, Usuario)
+        .join(Usuario, Usuario.id == UsuarioSessao.usuario_id)
+        .order_by(UsuarioSessao.ultimo_acesso_em.desc())
+    ).all()
+
+    sessoes = []
+
+    for sessao, usuario in linhas:
+        visto = _com_fuso(sessao.ultimo_acesso_em)
+
+        sessoes.append({
+            "usuario_id": sessao.usuario_id,
+            "login": usuario.login_ad,
+            "nome": usuario.nome,
+            "ip": sessao.ip,
+            "user_agent": sessao.user_agent,
+            "criado_em": _iso(sessao.criado_em),
+            "ultimo_acesso_em": _iso(visto),
+            "ativa": visto is not None and visto >= limite
+        })
+
+    return sessoes
