@@ -516,3 +516,76 @@ def listar_coletas():
         "total": len(lista),
         "coletas": lista
     }
+
+
+def buscar_itens_por_codigo(termo, limite=500):
+    """
+    Localiza leituras das coletas avulsas cujo código lido contenha
+    o termo informado (busca parcial, sem diferenciar maiúsculas).
+
+    Retorna os registros mais recentes primeiro, com o operador e a
+    situação da coleta de origem.
+    """
+
+    termo = (termo or "").strip()
+
+    if not termo:
+        raise ValueError("Informe o código para a busca.")
+
+    # Escapa os curingas do LIKE para que o texto seja tratado como
+    # literal (ex.: um código contendo "_" ou "%").
+    termo_like = (
+        termo.replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_")
+    )
+
+    consulta = (
+        select(
+            InventarioColetaItem,
+            InventarioColeta.status.label("coleta_status"),
+            Usuario.nome.label("operador")
+        )
+        .join(
+            InventarioColeta,
+            InventarioColeta.id == InventarioColetaItem.coleta_id
+        )
+        .outerjoin(
+            Usuario,
+            Usuario.id == InventarioColetaItem.operador_id
+        )
+        .where(
+            InventarioColetaItem.codigo_lido.ilike(
+                f"%{termo_like}%",
+                escape="\\"
+            )
+        )
+        .order_by(InventarioColetaItem.lida_em.desc())
+        .limit(limite)
+    )
+
+    registros = []
+
+    for item, coleta_status, operador in db.session.execute(consulta).all():
+        registros.append({
+            "id": item.id,
+            "coleta_id": item.coleta_id,
+            "coleta_status": coleta_status,
+            "operador_id": item.operador_id,
+            "operador": operador,
+            "codigo_lido": item.codigo_lido,
+            "quantidade": str(item.quantidade),
+            "tipo_leitura": item.tipo_leitura,
+            "status": item.status,
+            "lida_em": (
+                item.lida_em.isoformat()
+                if item.lida_em else None
+            )
+        })
+
+    return {
+        "success": True,
+        "termo": termo,
+        "total": len(registros),
+        "registros": registros
+    }

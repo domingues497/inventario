@@ -11,6 +11,7 @@ from app.services.relatorio_service import (
     relatorio_primeira_contagem,
 )
 from app.services.coleta_service import (
+    buscar_itens_por_codigo,
     gerar_txt_coleta,
     listar_coletas,
     relatorio_coleta,
@@ -149,6 +150,39 @@ def listar_coletas_rota():
         return jsonify({
             "success": False,
             "message": "Erro ao listar as coletas."
+        }), 500
+
+
+@relatorios_bp.route(
+    "/coletas/por-codigo",
+    methods=["GET"]
+)
+@requer_permissao("relatorios.visualizar")
+def buscar_coleta_por_codigo_rota():
+    """
+    Localiza itens das coletas avulsas pelo código lido.
+
+    Parâmetro: codigo (query string) — busca parcial.
+    """
+
+    termo = request.args.get("codigo", "")
+
+    try:
+        resultado = buscar_itens_por_codigo(termo)
+        return jsonify(resultado), 200
+
+    except ValueError as erro:
+        return jsonify({
+            "success": False,
+            "message": str(erro)
+        }), 400
+
+    except Exception:
+        db.session.rollback()
+
+        return jsonify({
+            "success": False,
+            "message": "Erro ao buscar registros pelo código."
         }), 500
 
 

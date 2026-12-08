@@ -17,6 +17,7 @@ import {
   KeyRound,
   MonitorSmartphone,
   Clock,
+  Search,
 } from 'lucide-react'
 import { Avatar, Dropdown, Layout, Menu as AntMenu, Button, Grid, message } from 'antd'
 import type { MenuProps } from 'antd'
@@ -94,6 +95,12 @@ const menuItems: ItemMenu[] = [
     key: '/relatorios',
     icon: <FileBarChart size={18} />,
     label: 'Relatórios',
+    permissao: 'relatorios.visualizar',
+  },
+  {
+    key: '/consulta-codigo',
+    icon: <Search size={18} />,
+    label: 'Consulta por código',
     permissao: 'relatorios.visualizar',
   },
   {

@@ -7,6 +7,7 @@ import Setores from './pages/Setores'
 import Contagens from './pages/Contagens'
 import Recontagens from './pages/Recontagens'
 import Relatorios from './pages/Relatorios'
+import ConsultaCodigo from './pages/ConsultaCodigo'
 import Coleta from './pages/Coleta'
 import Usuarios from './pages/Usuarios'
 import Cofre from './pages/Cofre'
@@ -78,6 +79,15 @@ export default function App() {
             element={
               <GuardPermissao permissao="relatorios.visualizar">
                 <Relatorios />
+              </GuardPermissao>
+            }
+          />
+
+          <Route
+            path="/consulta-codigo"
+            element={
+              <GuardPermissao permissao="relatorios.visualizar">
+                <ConsultaCodigo />
               </GuardPermissao>
             }
           />
