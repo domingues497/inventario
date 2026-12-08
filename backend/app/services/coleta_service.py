@@ -523,8 +523,10 @@ def buscar_itens_por_codigo(termo, limite=500):
     Localiza leituras das coletas avulsas cujo código lido contenha
     o termo informado (busca parcial, sem diferenciar maiúsculas).
 
-    Retorna os registros mais recentes primeiro, com o operador e a
-    situação da coleta de origem.
+    Para cada registro encontrado, retorna também o registro lido
+    imediatamente antes e o imediatamente depois DENTRO DA MESMA
+    COLETA (vizinhos por ordem de leitura). Os registros mais
+    recentes vêm primeiro.
     """
 
     termo = (termo or "").strip()
@@ -540,46 +542,132 @@ def buscar_itens_por_codigo(termo, limite=500):
         .replace("_", "\\_")
     )
 
-    consulta = (
-        select(
-            InventarioColetaItem,
-            InventarioColeta.status.label("coleta_status"),
-            Usuario.nome.label("operador")
-        )
-        .join(
-            InventarioColeta,
-            InventarioColeta.id == InventarioColetaItem.coleta_id
-        )
-        .outerjoin(
-            Usuario,
-            Usuario.id == InventarioColetaItem.operador_id
-        )
+    padrao = f"%{termo_like}%"
+
+    # Coletas que possuem ao menos um registro com o código pesquisado.
+    coletas_com_codigo = (
+        select(InventarioColetaItem.coleta_id)
         .where(
             InventarioColetaItem.codigo_lido.ilike(
-                f"%{termo_like}%",
+                padrao,
                 escape="\\"
             )
         )
-        .order_by(InventarioColetaItem.lida_em.desc())
+        .distinct()
+    )
+
+    # Ordem de leitura dentro de cada coleta: por data/hora (e id como
+    # desempate). LAG/LEAD fornecem os vizinhos na mesma coleta.
+    ordem_leitura = [
+        InventarioColetaItem.lida_em,
+        InventarioColetaItem.id
+    ]
+
+    base = (
+        select(
+            InventarioColetaItem.id.label("id"),
+            InventarioColetaItem.coleta_id.label("coleta_id"),
+            InventarioColetaItem.operador_id.label("operador_id"),
+            InventarioColetaItem.codigo_lido.label("codigo_lido"),
+            InventarioColetaItem.quantidade.label("quantidade"),
+            InventarioColetaItem.tipo_leitura.label("tipo_leitura"),
+            InventarioColetaItem.status.label("status"),
+            InventarioColetaItem.lida_em.label("lida_em"),
+            func.lag(InventarioColetaItem.codigo_lido)
+            .over(
+                partition_by=InventarioColetaItem.coleta_id,
+                order_by=ordem_leitura
+            )
+            .label("anterior_codigo"),
+            func.lag(InventarioColetaItem.lida_em)
+            .over(
+                partition_by=InventarioColetaItem.coleta_id,
+                order_by=ordem_leitura
+            )
+            .label("anterior_em"),
+            func.lead(InventarioColetaItem.codigo_lido)
+            .over(
+                partition_by=InventarioColetaItem.coleta_id,
+                order_by=ordem_leitura
+            )
+            .label("seguinte_codigo"),
+            func.lead(InventarioColetaItem.lida_em)
+            .over(
+                partition_by=InventarioColetaItem.coleta_id,
+                order_by=ordem_leitura
+            )
+            .label("seguinte_em"),
+        )
+        .where(InventarioColetaItem.coleta_id.in_(coletas_com_codigo))
+        .subquery()
+    )
+
+    consulta = (
+        select(
+            base.c.id,
+            base.c.coleta_id,
+            base.c.operador_id,
+            base.c.codigo_lido,
+            base.c.quantidade,
+            base.c.tipo_leitura,
+            base.c.status,
+            base.c.lida_em,
+            base.c.anterior_codigo,
+            base.c.anterior_em,
+            base.c.seguinte_codigo,
+            base.c.seguinte_em,
+            InventarioColeta.status.label("coleta_status"),
+            Usuario.nome.label("operador")
+        )
+        .select_from(base)
+        .join(
+            InventarioColeta,
+            InventarioColeta.id == base.c.coleta_id
+        )
+        .outerjoin(
+            Usuario,
+            Usuario.id == base.c.operador_id
+        )
+        .where(
+            base.c.codigo_lido.ilike(padrao, escape="\\")
+        )
+        .order_by(base.c.lida_em.desc())
         .limit(limite)
     )
 
+    def _iso(valor):
+        return valor.isoformat() if valor else None
+
+    def _vizinho(codigo, momento):
+        if not codigo:
+            return None
+
+        return {
+            "codigo_lido": codigo,
+            "lida_em": _iso(momento)
+        }
+
     registros = []
 
-    for item, coleta_status, operador in db.session.execute(consulta).all():
+    for linha in db.session.execute(consulta).all():
         registros.append({
-            "id": item.id,
-            "coleta_id": item.coleta_id,
-            "coleta_status": coleta_status,
-            "operador_id": item.operador_id,
-            "operador": operador,
-            "codigo_lido": item.codigo_lido,
-            "quantidade": str(item.quantidade),
-            "tipo_leitura": item.tipo_leitura,
-            "status": item.status,
-            "lida_em": (
-                item.lida_em.isoformat()
-                if item.lida_em else None
+            "id": linha.id,
+            "coleta_id": linha.coleta_id,
+            "coleta_status": linha.coleta_status,
+            "operador_id": linha.operador_id,
+            "operador": linha.operador,
+            "codigo_lido": linha.codigo_lido,
+            "quantidade": str(linha.quantidade),
+            "tipo_leitura": linha.tipo_leitura,
+            "status": linha.status,
+            "lida_em": _iso(linha.lida_em),
+            "anterior": _vizinho(
+                linha.anterior_codigo,
+                linha.anterior_em
+            ),
+            "seguinte": _vizinho(
+                linha.seguinte_codigo,
+                linha.seguinte_em
             )
         })
 

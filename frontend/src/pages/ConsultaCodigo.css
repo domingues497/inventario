@@ -163,6 +163,29 @@
   font-weight: 650;
 }
 
+/* Vizinhos (anterior / seguinte) */
+
+.consulta-codigo-vizinho {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.consulta-codigo-vizinho strong {
+  color: #354b63;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.consulta-codigo-vizinho small {
+  color: #a0abba;
+  font-size: 10px;
+}
+
+.consulta-codigo-vizinho-vazio {
+  color: #b8c2ce;
+}
+
 /* Estados */
 
 .consulta-codigo-vazio-card {

@@ -20,6 +20,11 @@ import type { ColumnsType } from 'antd/es/table'
 import api from '../services/api'
 import './ConsultaCodigo.css'
 
+interface VizinhoCodigo {
+  codigo_lido: string
+  lida_em: string | null
+}
+
 interface RegistroCodigo {
   id: number
   coleta_id: number
@@ -31,6 +36,8 @@ interface RegistroCodigo {
   tipo_leitura: string
   status: string
   lida_em: string | null
+  anterior: VizinhoCodigo | null
+  seguinte: VizinhoCodigo | null
 }
 
 interface ConsultaResponse {
@@ -78,6 +85,19 @@ function formatarData(data: string | null): string {
 
 function descreverTipo(tipo: string): string {
   return tipo === 'BALANCA' ? 'Balança' : 'Unitária'
+}
+
+function CelulaVizinho({ vizinho }: { vizinho: VizinhoCodigo | null }) {
+  if (!vizinho) {
+    return <span className="consulta-codigo-vizinho-vazio">—</span>
+  }
+
+  return (
+    <div className="consulta-codigo-vizinho">
+      <strong>{vizinho.codigo_lido}</strong>
+      <small>{formatarData(vizinho.lida_em)}</small>
+    </div>
+  )
 }
 
 export default function ConsultaCodigo() {
@@ -178,6 +198,18 @@ export default function ConsultaCodigo() {
       key: 'lida_em',
       width: 160,
       render: (valor: string | null) => formatarData(valor),
+    },
+    {
+      title: 'Anterior',
+      key: 'anterior',
+      width: 180,
+      render: (_, registro) => <CelulaVizinho vizinho={registro.anterior} />,
+    },
+    {
+      title: 'Seguinte',
+      key: 'seguinte',
+      width: 180,
+      render: (_, registro) => <CelulaVizinho vizinho={registro.seguinte} />,
     },
     {
       title: 'Situação',
@@ -289,7 +321,7 @@ export default function ConsultaCodigo() {
             loading={carregando}
             pagination={{ pageSize: 20, showSizeChanger: false }}
             size="middle"
-            scroll={{ x: 960 }}
+            scroll={{ x: 1320 }}
             locale={{
               emptyText: (
                 <Empty
